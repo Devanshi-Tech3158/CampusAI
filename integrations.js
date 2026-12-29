@@ -22,18 +22,18 @@ async function initOptionalFirebase() {
 
     let currentUser = null;
 
-    // Inject Firebase Sign-in Button into sidebar
-    const sidebar = document.querySelector(".sidebar");
-    if (sidebar) {
+    // Inject Firebase Sign-in Button into sidebar mount (matches light theme)
+    const mount = document.getElementById("cloudSyncMount") || document.querySelector(".sidebar");
+    if (mount) {
       const authWrap = document.createElement("div");
-      authWrap.style.cssText = "margin-top: 15px; padding-top: 15px; border-top: 1px solid rgba(255,255,255,0.15); font-size: 13px;";
+      authWrap.className = "cloud-sync-box";
       authWrap.innerHTML = `
-        <p id="cloudAuthStatus" class="small-text" style="margin-bottom:8px;">Cloud Sync: Not signed in</p>
-        <button id="cloudAuthBtn" class="menu-btn" style="border: 1px solid rgba(255,255,255,0.25); text-align: center;">
+        <p id="cloudAuthStatus" class="small-text">Cloud Sync: Not signed in</p>
+        <button id="cloudAuthBtn" class="cloud-sync-btn" type="button">
           🔐 Sign in with Google
         </button>
       `;
-      sidebar.appendChild(authWrap);
+      mount.appendChild(authWrap);
 
       const authBtn = document.getElementById("cloudAuthBtn");
       const authStatus = document.getElementById("cloudAuthStatus");

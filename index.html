@@ -4,388 +4,1093 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="CampusAI - Student Help Desk and College Portal">
-    <title>CampusAI - Student Help Desk</title>
+    <meta name="description" content="CampusAI - Smart Student Help Assistant & Modern EdTech Dashboard">
+    <title>CampusAI – Student Help Assistant</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="style.css">
 </head>
 
 <body>
 
-    <div class="container">
+    <div class="app-shell">
 
-        <!-- ================= SIDEBAR ================= -->
-        <aside class="sidebar">
+        <!-- Mobile Sidebar Backdrop -->
+        <div id="sidebarBackdrop" class="sidebar-backdrop" onclick="toggleSidebar(false)"></div>
 
-            <div class="sidebar-brand">
-                <h2>CampusAI 🎓</h2>
-                <p class="small-text">Student Help Desk</p>
+        <!-- ================= LEFT SIDEBAR ================= -->
+        <aside class="sidebar" id="sidebar" aria-label="Main navigation">
+
+            <div class="sidebar-top">
+                <div class="sidebar-brand" onclick="showPage('dashboard')" role="button" tabindex="0">
+                    <div class="brand-logo" aria-hidden="true">
+                        <svg viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M14 5L3 10.5L14 16L25 10.5L14 5Z" fill="white" fill-opacity="0.95"/>
+                            <path d="M7.5 13V18.5C7.5 20.5 10.4 22.5 14 22.5C17.6 22.5 20.5 20.5 20.5 18.5V13L14 16.3L7.5 13Z" fill="white" fill-opacity="0.82"/>
+                            <circle cx="22.5" cy="18.5" r="1.6" fill="#FDE68A"/>
+                            <path d="M22.5 11.5V17.5" stroke="#FDE68A" stroke-width="1.6" stroke-linecap="round"/>
+                        </svg>
+                    </div>
+                    <div class="brand-text">
+                        <h2>CampusAI <span class="brand-chip">HUB</span></h2>
+                        <p class="small-text">Smart Student Help Desk</p>
+                    </div>
+                    <button type="button" class="sidebar-close-btn" onclick="event.stopPropagation(); toggleSidebar(false)" aria-label="Close sidebar">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                            <path d="M18 6L6 18M6 6l12 12"/>
+                        </svg>
+                    </button>
+                </div>
+
+                <!-- Highlight Status Pill Card -->
+                <div class="sidebar-highlight-card" onclick="openAiSettings()" role="button" tabindex="0" title="Configure Gemini AI API">
+                    <div class="highlight-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M12 3l1.9 5.8a2 2 0 0 0 1.3 1.3L21 12l-5.8 1.9a2 2 0 0 0-1.3 1.3L12 21l-1.9-5.8a2 2 0 0 0-1.3-1.3L3 12l5.8-1.9a2 2 0 0 0 1.3-1.3L12 3z"/>
+                        </svg>
+                    </div>
+                    <div class="highlight-copy">
+                        <span class="highlight-title">CampusAI 2026</span>
+                        <span class="highlight-sub">
+                            <span id="sidebarStatusDot" class="status-dot"></span>
+                            <span id="sidebarStatusText">Campus Mode</span>
+                        </span>
+                    </div>
+                </div>
+
+                <!-- Primary Navigation -->
+                <nav class="sidebar-nav">
+                    <button type="button" class="menu-btn active" data-page="dashboard" onclick="showPage('dashboard')">
+                        <span class="nav-icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                                <rect x="3" y="3" width="7" height="7" rx="1.8"/>
+                                <rect x="14" y="3" width="7" height="7" rx="1.8"/>
+                                <rect x="14" y="14" width="7" height="7" rx="1.8"/>
+                                <rect x="3" y="14" width="7" height="7" rx="1.8"/>
+                            </svg>
+                        </span>
+                        <span class="nav-label">Student Dashboard</span>
+                    </button>
+
+                    <button type="button" class="menu-btn" data-page="assignments" onclick="showPage('assignments')">
+                        <span class="nav-icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/>
+                                <rect x="9" y="3" width="6" height="4" rx="1"/>
+                                <path d="M9 12h6M9 16h4"/>
+                            </svg>
+                        </span>
+                        <span class="nav-label">My Assignments</span>
+                        <span id="sidebarPendingBadge" class="nav-badge">0</span>
+                    </button>
+
+                    <button type="button" class="menu-btn" data-page="notices" onclick="showPage('notices')">
+                        <span class="nav-icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/>
+                                <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+                            </svg>
+                        </span>
+                        <span class="nav-label">College Notices</span>
+                    </button>
+
+                    <button type="button" class="menu-btn" data-page="timetable" onclick="showPage('timetable')">
+                        <span class="nav-icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                                <rect x="3" y="4" width="18" height="18" rx="2.2"/>
+                                <path d="M16 2v4M8 2v4M3 10h18"/>
+                                <path d="M8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h.01"/>
+                            </svg>
+                        </span>
+                        <span class="nav-label">Timetable</span>
+                    </button>
+
+                    <button type="button" class="menu-btn" data-page="chat" onclick="showPage('chat')">
+                        <span class="nav-icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M12 8V4H8"/>
+                                <rect x="4" y="8" width="16" height="12" rx="3"/>
+                                <path d="M2 14h2M20 14h2M15 13v2M9 13v2"/>
+                            </svg>
+                        </span>
+                        <span class="nav-label">AI Study Assistant</span>
+                    </button>
+
+                    <button type="button" class="menu-btn" data-page="resources" onclick="showPage('resources')">
+                        <span class="nav-icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/>
+                                <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
+                            </svg>
+                        </span>
+                        <span class="nav-label">Study Resources</span>
+                    </button>
+
+                    <button type="button" class="menu-btn" data-page="settings" onclick="showPage('settings')">
+                        <span class="nav-icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                                <circle cx="12" cy="12" r="3"/>
+                                <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+                            </svg>
+                        </span>
+                        <span class="nav-label">Settings</span>
+                    </button>
+                </nav>
             </div>
 
-            <nav class="sidebar-nav">
-                <button class="menu-btn active" onclick="showPage('dashboard')">
-                    🏠 Dashboard
-                </button>
-
-                <button class="menu-btn" onclick="showPage('chat')">
-                    💬 Ask CampusAI
-                </button>
-
-                <button class="menu-btn" onclick="showPage('notices')">
-                    📢 Notices
-                </button>
-
-                <button class="menu-btn" onclick="showPage('assignments')">
-                    📝 Assignments
-                </button>
-
-                <button class="menu-btn" onclick="showPage('timetable')">
-                    ⏱️ Timetable
-                </button>
-            </nav>
-
-            <!-- Sidebar Footer / AI Status -->
+            <!-- Sidebar Bottom AI Promo Card -->
             <div class="sidebar-footer">
-                <div class="ai-status-card" onclick="openAiSettings()">
-                    <div class="ai-status-indicator">
-                        <span id="sidebarStatusDot" class="status-dot"></span>
-                        <span id="sidebarStatusText" class="status-text">Campus Mode</span>
+                <div class="sidebar-ai-promo">
+                    <div class="promo-content">
+                        <h4>Meet CampusAI</h4>
+                        <p>Your AI study buddy to learn smarter and stay on track.</p>
+                        <button type="button" class="promo-btn" onclick="showPage('chat')">Chat with AI</button>
                     </div>
-                    <small>⚙️ Configure Gemini API</small>
+                    <img src="assets/ai-mascot.jpg" alt="CampusAI mascot" class="promo-mascot" onerror="this.style.display='none'">
                 </div>
+                <div id="cloudSyncMount"></div>
             </div>
 
         </aside>
 
 
-        <!-- ================= MAIN CONTENT ================= -->
-        <main class="main">
+        <!-- ================= RIGHT AREA (TOPBAR + MAIN) ================= -->
+        <div class="main-wrapper">
 
-            <!-- ================= DASHBOARD ================= -->
-            <section id="dashboard" class="page">
+            <!-- Top Navigation Bar -->
+            <header class="topbar">
+                <div class="topbar-left">
+                    <button type="button" class="mobile-menu-btn" onclick="toggleSidebar(true)" aria-label="Open menu">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                            <path d="M4 7h16M4 12h16M4 17h16"/>
+                        </svg>
+                    </button>
 
-                <div class="page-header">
-                    <h1>Welcome, Devanshi 👋</h1>
-                    <p>Here is your college overview, assignments, and schedule for today.</p>
-                </div>
-
-                <!-- Dashboard Stat Cards -->
-                <div class="cards">
-
-                    <div class="card" onclick="showPage('notices')" title="Click to view all notices">
-                        <div class="card-icon">📢</div>
-                        <div class="card-info">
-                            <h2 id="noticeCount">3</h2>
-                            <p>College Notices</p>
-                        </div>
-                    </div>
-
-                    <div class="card" onclick="showPage('assignments')" title="Click to view assignments">
-                        <div class="card-icon">📝</div>
-                        <div class="card-info">
-                            <h2 id="assignmentCount">0</h2>
-                            <p>Pending Assignments</p>
-                        </div>
-                    </div>
-
-                    <div class="card" onclick="showPage('timetable')" title="Click to view today's timetable">
-                        <div class="card-icon">⏱️</div>
-                        <div class="card-info">
-                            <h2 id="classCount">4</h2>
-                            <p>Today's Classes</p>
-                        </div>
-                    </div>
-
-                </div>
-
-
-                <!-- Today's Updates -->
-                <div class="section">
-                    <div class="section-header">
-                        <h2>Today's Updates &amp; Deadlines</h2>
-                        <span class="badge" id="todayDateBadge">Today</span>
-                    </div>
-
-                    <div id="updatesList" class="updates-list">
-                        <!-- Dynamically populated updates -->
-                    </div>
-                </div>
-
-
-                <!-- Quick Access -->
-                <div class="section">
-                    <h2>Quick Access</h2>
-                    <div class="quick-buttons">
-                        <button onclick="showPage('chat')">
-                            💬 Ask CampusAI
-                        </button>
-
-                        <button onclick="showPage('assignments')">
-                            📝 View Assignments
-                        </button>
-
-                        <button onclick="openAssignmentPopup()">
-                            ➕ New Assignment
-                        </button>
-
-                        <button onclick="showPage('timetable')">
-                            ⏱️ Class Timetable
-                        </button>
-
-                        <button onclick="showPage('notices')">
-                            📢 Read Notices
-                        </button>
-                    </div>
-                </div>
-
-            </section>
-
-
-
-            <!-- ================= CHAT ================= -->
-            <section id="chat" class="page hidden">
-
-                <div class="page-header chat-header-row">
-                    <div>
-                        <h1>Ask CampusAI 💬</h1>
-                        <p>Ask questions about your college, classes, upcoming assignments, and notices.</p>
-                    </div>
-
-                    <div class="chat-actions">
-                        <span id="chatStatusPill" class="ai-status-pill offline" onclick="openAiSettings()" title="Click to configure API">
-                            <span class="status-dot"></span>
-                            <span id="chatStatusLabel">Smart Campus Assistant</span>
-                        </span>
-
-                        <button class="action-btn" onclick="openAiSettings()" title="Configure Google Gemini API">
-                            ⚙️ AI API
-                        </button>
-
-                        <button class="action-btn secondary" onclick="clearChat()" title="Reset chat history">
-                            🗑️ Clear
-                        </button>
-                    </div>
-                </div>
-
-
-                <div class="chat-box">
-
-                    <div id="chatMessages">
-                        <div class="message bot">
-                            <b>CampusAI</b>
-                            <p>Hello Devanshi! 👋 How can I help you today? You can ask me about your pending assignments, deadlines, weekly timetable, or college announcements!</p>
-                        </div>
-                    </div>
-
-                    <div class="chat-input-area">
+                    <div class="global-search-wrap" id="globalSearchWrap">
+                        <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="11" cy="11" r="8"/>
+                            <path d="m21 21-4.3-4.3"/>
+                        </svg>
                         <input
                             type="text"
-                            id="userInput"
-                            placeholder="Ask CampusAI (e.g. 'What assignments are due soon?' or 'What classes do I have today?')..."
-                            onkeydown="checkEnter(event)"
+                            id="globalSearchInput"
+                            placeholder="Search subjects, assignments, notices, resources..."
                             autocomplete="off"
+                            aria-label="Global search"
                         >
-
-                        <button id="sendBtn" onclick="sendMessage()">
-                            Send 🚀
-                        </button>
-                    </div>
-
-                </div>
-
-            </section>
-
-
-
-            <!-- ================= NOTICES ================= -->
-            <section id="notices" class="page hidden">
-
-                <div class="page-header">
-                    <h1>College Notices 📢</h1>
-                    <p>Latest updates, reminders, and official announcements from the college.</p>
-                </div>
-
-                <div class="search-bar-wrap">
-                    <input
-                        type="text"
-                        id="noticeSearch"
-                        class="search"
-                        placeholder="🔍 Search notices by title or content..."
-                        onkeyup="searchNotices()"
-                    >
-                </div>
-
-                <div id="noticeList">
-                    <!-- Dynamically populated or rendered -->
-                </div>
-
-            </section>
-
-
-
-            <!-- ================= ASSIGNMENTS ================= -->
-            <section id="assignments" class="page hidden">
-
-                <div class="heading-row">
-                    <div>
-                        <h1>Assignments Tracker 📝</h1>
-                        <p>Keep track of your coursework, deadlines, and submissions.</p>
-                    </div>
-
-                    <button class="add-btn" onclick="openAssignmentPopup()">
-                        + Add Assignment
-                    </button>
-                </div>
-
-                <!-- Filter Toolbar -->
-                <div class="assignment-toolbar">
-                    <div class="filter-tabs">
-                        <button class="filter-btn active" onclick="setAssignmentFilter('all', this)">
-                            All (<span id="allCount">0</span>)
-                        </button>
-                        <button class="filter-btn" onclick="setAssignmentFilter('pending', this)">
-                            Pending (<span id="pendingCount">0</span>)
-                        </button>
-                        <button class="filter-btn" onclick="setAssignmentFilter('completed', this)">
-                            Completed (<span id="completedCount">0</span>)
-                        </button>
+                        <kbd class="search-kbd">Ctrl K</kbd>
+                        <div id="globalSearchResults" class="global-search-dropdown hidden"></div>
                     </div>
                 </div>
 
-                <!-- Assignment List -->
-                <div id="assignmentList">
-                    <!-- Dynamically rendered assignments -->
-                </div>
-
-            </section>
-
-
-
-            <!-- ================= TIMETABLE ================= -->
-            <section id="timetable" class="page hidden">
-
-                <div class="page-header">
-                    <h1>Class Timetable ⏱️</h1>
-                    <p>Check your weekly lecture schedule and classroom locations.</p>
-                </div>
-
-                <div class="days" id="timetableDays">
-                    <button class="day-btn" onclick="showDay('Monday')">Monday</button>
-                    <button class="day-btn" onclick="showDay('Tuesday')">Tuesday</button>
-                    <button class="day-btn" onclick="showDay('Wednesday')">Wednesday</button>
-                    <button class="day-btn" onclick="showDay('Thursday')">Thursday</button>
-                    <button class="day-btn" onclick="showDay('Friday')">Friday</button>
-                </div>
-
-                <div class="timetable-card">
-                    <h2 id="dayTitle">Monday</h2>
-                    <div id="timetableList">
-                        <!-- Dynamically populated classes -->
+                <div class="topbar-right">
+                    <div class="notif-wrap" id="notifWrap">
+                        <button type="button" class="icon-btn" id="notifBtn" onclick="toggleNotifDropdown(event)" aria-label="Notifications">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/>
+                                <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+                            </svg>
+                            <span id="notifBadge" class="notif-badge">0</span>
+                        </button>
+                        <div id="notifDropdown" class="notif-dropdown hidden">
+                            <div class="notif-header">
+                                <strong>Notifications</strong>
+                                <button type="button" class="text-link-btn" onclick="showPage('notices'); toggleNotifDropdown(false);">View notices</button>
+                            </div>
+                            <div id="notifList" class="notif-list"></div>
+                        </div>
                     </div>
-                </div>
 
-            </section>
-
-        </main>
-
-    </div>
-
-
-
-    <!-- ================= ADD ASSIGNMENT POPUP ================= -->
-    <div id="assignmentPopup" class="popup">
-
-        <div class="popup-box">
-            <div class="popup-header">
-                <h2>➕ Add New Assignment</h2>
-                <button class="close-popup-btn" onclick="closeAssignmentPopup()">&times;</button>
-            </div>
-
-            <form id="assignmentForm" onsubmit="event.preventDefault(); addAssignment();">
-
-                <div class="form-group">
-                    <label for="assignmentName">Assignment Title *</label>
-                    <input
-                        type="text"
-                        id="assignmentName"
-                        placeholder="e.g. ER Diagram and SQL Queries"
-                        required
-                    >
-                </div>
-
-                <div class="form-group">
-                    <label for="assignmentSubject">Subject / Course *</label>
-                    <input
-                        type="text"
-                        id="assignmentSubject"
-                        placeholder="e.g. Database Management System"
-                        required
-                    >
-                </div>
-
-                <div class="form-group">
-                    <label for="assignmentDescription">Description / Instructions</label>
-                    <textarea
-                        id="assignmentDescription"
-                        rows="3"
-                        placeholder="Brief notes, problem numbers, or submission guidelines..."
-                    ></textarea>
-                </div>
-
-                <div class="form-group">
-                    <label for="assignmentDate">Due Date *</label>
-                    <input
-                        type="date"
-                        id="assignmentDate"
-                        required
-                    >
-                </div>
-
-                <div class="popup-buttons">
-                    <button type="submit" class="submit-btn">
-                        Save Assignment
+                    <button type="button" class="icon-btn" onclick="showPage('chat')" title="Open AI Study Assistant" aria-label="AI Study Assistant">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+                        </svg>
                     </button>
 
-                    <button type="button" class="cancel-btn" onclick="closeAssignmentPopup()">
-                        Cancel
+                    <button type="button" class="profile-chip" onclick="showPage('settings')" title="Profile & Settings">
+                        <span class="profile-avatar" id="topbarAvatar">DG</span>
+                        <span class="profile-meta">
+                            <strong id="topbarUserName">Devanshi Goyal</strong>
+                            <small id="topbarUserRole">B.Tech CSE</small>
+                        </span>
                     </button>
                 </div>
+            </header>
 
-            </form>
+
+            <!-- ================= MAIN SCROLLABLE CONTENT ================= -->
+            <main class="main" id="mainContent">
+
+                <!-- ================= STUDENT DASHBOARD ================= -->
+                <section id="dashboard" class="page">
+
+                    <div class="dashboard-layout">
+
+                        <!-- Center Primary Column -->
+                        <div class="dashboard-primary">
+
+                            <!-- Hero Row: Welcome Banner + Inline AI Card -->
+                            <div class="hero-row">
+
+                                <div class="welcome-banner">
+                                    <div class="welcome-illustration-wrap">
+                                        <img src="assets/student-hero.jpg" alt="Student studying happily" class="welcome-illustration" onerror="this.style.display='none'">
+                                    </div>
+                                    <div class="welcome-content">
+                                        <h1 id="welcomeGreeting">Good Morning, Devanshi! <span class="wave">👋</span></h1>
+                                        <p class="welcome-tagline">Learn today. Lead tomorrow.</p>
+                                        <blockquote class="welcome-quote">
+                                            “The beautiful thing about learning is that no one can take it away from you.”
+                                        </blockquote>
+                                        <div class="welcome-pills">
+                                            <span class="summary-pill pill-blue" id="heroSubjectPill">6 subjects</span>
+                                            <span class="summary-pill pill-yellow" id="heroDuePill">3 assignments due</span>
+                                            <span class="summary-pill pill-lavender" id="heroNoticePill">3 notices</span>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="hero-ai-card">
+                                    <div class="hero-ai-head">
+                                        <div class="hero-ai-avatar">
+                                            <img src="assets/ai-mascot.jpg" alt="CampusAI" onerror="this.style.display='none'">
+                                        </div>
+                                        <div>
+                                            <h3>Ask CampusAI</h3>
+                                            <p>Your AI study assistant</p>
+                                        </div>
+                                    </div>
+                                    <p class="hero-ai-desc">Get help with doubts, explanations, summaries, and college updates.</p>
+
+                                    <form class="hero-ai-form" onsubmit="event.preventDefault(); askFromQuickInput('heroAiInput');">
+                                        <input type="text" id="heroAiInput" placeholder="Ask anything..." autocomplete="off">
+                                        <button type="submit" class="circle-send-btn" aria-label="Send to AI Assistant">
+                                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                                <path d="M22 2L11 13"/>
+                                                <path d="M22 2l-7 20-4-9-9-4 20-7z"/>
+                                            </svg>
+                                        </button>
+                                    </form>
+
+                                    <div class="hero-ai-chips">
+                                        <button type="button" class="mini-mode-chip chip-blue" onclick="launchAiMode('explain')">
+                                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a7 7 0 0 0-4 12.7V17a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1v-2.3A7 7 0 0 0 12 2z"/><path d="M9 21h6"/></svg>
+                                            Explain a Topic
+                                        </button>
+                                        <button type="button" class="mini-mode-chip chip-mint" onclick="launchAiMode('summarize')">
+                                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></svg>
+                                            Summarise Notes
+                                        </button>
+                                        <button type="button" class="mini-mode-chip chip-lavender" onclick="launchAiMode('question')">
+                                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3M12 17h.01"/></svg>
+                                            Ask a Question
+                                        </button>
+                                    </div>
+                                </div>
+
+                            </div>
+
+                            <!-- 4 KPI Stat Cards -->
+                            <div class="kpi-grid">
+
+                                <article class="kpi-card kpi-blue" onclick="showPage('assignments')" role="button" tabindex="0">
+                                    <div class="kpi-top">
+                                        <div class="kpi-icon">
+                                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                                <path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/>
+                                                <rect x="9" y="3" width="6" height="4" rx="1"/>
+                                                <path d="M9 12h6M9 16h6"/>
+                                            </svg>
+                                        </div>
+                                        <div>
+                                            <span class="kpi-label">Total Assignments</span>
+                                            <div class="kpi-value" id="totalAssignmentCount">0</div>
+                                        </div>
+                                    </div>
+                                    <p class="kpi-sub" id="totalAssignmentSub">Tracked in Local Storage</p>
+                                </article>
+
+                                <article class="kpi-card kpi-yellow" onclick="openAssignmentsWithFilter('pending')" role="button" tabindex="0">
+                                    <div class="kpi-top">
+                                        <div class="kpi-icon">
+                                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                                <circle cx="12" cy="12" r="10"/>
+                                                <path d="M12 6v6l4 2"/>
+                                            </svg>
+                                        </div>
+                                        <div>
+                                            <span class="kpi-label">Pending Assignments</span>
+                                            <div class="kpi-value" id="assignmentCount">0</div>
+                                        </div>
+                                    </div>
+                                    <p class="kpi-sub" id="pendingAssignmentSub">Needs attention</p>
+                                </article>
+
+                                <article class="kpi-card kpi-mint" onclick="openAssignmentsWithFilter('completed')" role="button" tabindex="0">
+                                    <div class="kpi-top">
+                                        <div class="kpi-icon">
+                                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                                <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
+                                                <path d="M22 4L12 14.01l-3-3"/>
+                                            </svg>
+                                        </div>
+                                        <div>
+                                            <span class="kpi-label">Completed Assignments</span>
+                                            <div class="kpi-value" id="completedAssignmentCardCount">0</div>
+                                        </div>
+                                    </div>
+                                    <p class="kpi-sub" id="completedAssignmentSub">0% completion rate</p>
+                                </article>
+
+                                <article class="kpi-card kpi-lavender" onclick="showPage('notices')" role="button" tabindex="0">
+                                    <div class="kpi-top">
+                                        <div class="kpi-icon">
+                                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                                <path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/>
+                                                <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+                                            </svg>
+                                        </div>
+                                        <div>
+                                            <span class="kpi-label">College Notices</span>
+                                            <div class="kpi-value" id="noticeCount">0</div>
+                                        </div>
+                                    </div>
+                                    <p class="kpi-sub" id="noticeCardSub">Official announcements</p>
+                                </article>
+
+                            </div>
+
+                            <!-- My Subjects Strip (derived from real Timetable + Assignments) -->
+                            <div class="panel-card subjects-section">
+                                <div class="panel-head">
+                                    <h3>My Subjects</h3>
+                                    <button type="button" class="text-link-btn" onclick="showPage('timetable')">View Timetable &rarr;</button>
+                                </div>
+                                <div id="subjectsStrip" class="subjects-strip"></div>
+                            </div>
+
+                            <!-- Insights Row: Assignment Overview Donut + Recent Notices + Quick Actions -->
+                            <div class="insights-grid">
+
+                                <div class="panel-card">
+                                    <div class="panel-head">
+                                        <h3>Assignment Overview</h3>
+                                        <button type="button" class="text-link-btn" onclick="showPage('assignments')">View All</button>
+                                    </div>
+                                    <div class="donut-widget">
+                                        <div class="donut-svg-wrap" id="assignmentDonutWrap"></div>
+                                        <div class="donut-legend" id="assignmentDonutLegend"></div>
+                                    </div>
+                                </div>
+
+                                <div class="panel-card">
+                                    <div class="panel-head">
+                                        <h3>Recent College Notices</h3>
+                                        <button type="button" class="text-link-btn" onclick="showPage('notices')">View All</button>
+                                    </div>
+                                    <div id="dashboardNoticesList" class="compact-notices-list"></div>
+                                </div>
+
+                                <div class="panel-card">
+                                    <div class="panel-head">
+                                        <h3>Quick Actions</h3>
+                                        <span class="subtle-badge" id="todayDateBadge">Today</span>
+                                    </div>
+                                    <div class="quick-actions-grid">
+                                        <button type="button" class="qa-tile qa-blue" onclick="openAssignmentPopup()">
+                                            <span class="qa-icon">
+                                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+                                            </span>
+                                            <span>Add Assignment</span>
+                                        </button>
+                                        <button type="button" class="qa-tile qa-lavender" onclick="showPage('chat')">
+                                            <span class="qa-icon">
+                                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2L12 3z"/></svg>
+                                            </span>
+                                            <span>Ask CampusAI</span>
+                                        </button>
+                                        <button type="button" class="qa-tile qa-mint" onclick="showPage('timetable')">
+                                            <span class="qa-icon">
+                                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+                                            </span>
+                                            <span>Timetable</span>
+                                        </button>
+                                        <button type="button" class="qa-tile qa-yellow" onclick="showPage('resources')">
+                                            <span class="qa-icon">
+                                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+                                            </span>
+                                            <span>Study Resources</span>
+                                        </button>
+                                        <button type="button" class="qa-tile qa-rose" onclick="openNoticePopup()">
+                                            <span class="qa-icon">
+                                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+                                            </span>
+                                            <span>Post Notice</span>
+                                        </button>
+                                        <button type="button" class="qa-tile qa-slate" onclick="openAiSettings()">
+                                            <span class="qa-icon">
+                                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+                                            </span>
+                                            <span>Gemini API</span>
+                                        </button>
+                                    </div>
+                                </div>
+
+                            </div>
+
+                            <!-- Bottom Row: Weekly Timetable Preview & Upcoming Deadlines -->
+                            <div class="bottom-grid">
+
+                                <div class="panel-card">
+                                    <div class="panel-head">
+                                        <h3>Weekly Timetable</h3>
+                                        <button type="button" class="text-link-btn" onclick="showPage('timetable')">Full Timetable &rarr;</button>
+                                    </div>
+                                    <div class="mini-day-tabs" id="dashDayTabs">
+                                        <button type="button" class="mini-day-btn" onclick="renderDashboardTimetable('Monday')">Mon</button>
+                                        <button type="button" class="mini-day-btn" onclick="renderDashboardTimetable('Tuesday')">Tue</button>
+                                        <button type="button" class="mini-day-btn" onclick="renderDashboardTimetable('Wednesday')">Wed</button>
+                                        <button type="button" class="mini-day-btn" onclick="renderDashboardTimetable('Thursday')">Thu</button>
+                                        <button type="button" class="mini-day-btn" onclick="renderDashboardTimetable('Friday')">Fri</button>
+                                    </div>
+                                    <div id="dashWeeklyList" class="dash-weekly-list"></div>
+                                </div>
+
+                                <div class="panel-card">
+                                    <div class="panel-head">
+                                        <h3>Upcoming Deadlines</h3>
+                                        <button type="button" class="text-link-btn" onclick="showPage('assignments')">Manage &rarr;</button>
+                                    </div>
+                                    <div id="updatesList" class="updates-list"></div>
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                        <!-- Right Utility Rail -->
+                        <aside class="dashboard-rail" aria-label="Daily overview">
+
+                            <!-- Today's Timetable Timeline -->
+                            <div class="panel-card rail-card">
+                                <div class="panel-head">
+                                    <div>
+                                        <h3>Today's Timetable</h3>
+                                        <small class="muted-small" id="railDayLabel">Monday • <span id="classCount">4</span> classes</small>
+                                    </div>
+                                    <button type="button" class="text-link-btn" onclick="showPage('timetable')">Full View</button>
+                                </div>
+                                <div id="railTimetableList" class="rail-timeline"></div>
+                            </div>
+
+                            <!-- Real Study & Assignment Progress -->
+                            <div class="panel-card rail-card">
+                                <div class="panel-head">
+                                    <h3>Assignment Progress</h3>
+                                    <button type="button" class="text-link-btn" onclick="showPage('assignments')">Details</button>
+                                </div>
+                                <div class="progress-ring-row">
+                                    <div id="progressRingWrap" class="progress-ring-wrap"></div>
+                                    <div class="progress-ring-meta">
+                                        <strong>Completion Goal</strong>
+                                        <span id="progressSummaryText">0 / 0 completed</span>
+                                        <small id="progressSubHint">Keep going!</small>
+                                    </div>
+                                </div>
+                                <div id="subjectProgressList" class="subject-progress-list"></div>
+                            </div>
+
+                            <!-- Right-Rail AI Study Assistant Card -->
+                            <div class="panel-card rail-ai-card">
+                                <div class="rail-ai-head">
+                                    <div class="rail-ai-copy">
+                                        <span class="rail-ai-badge">AI Study Assistant</span>
+                                        <p id="railAiGreeting">Hi Devanshi! What would you like to learn today?</p>
+                                    </div>
+                                    <img src="assets/ai-mascot.jpg" alt="CampusAI Assistant" class="rail-mascot" onerror="this.style.display='none'">
+                                </div>
+
+                                <div class="rail-ai-grid">
+                                    <button type="button" class="rail-ai-action" onclick="launchAiMode('explain')">
+                                        <span class="ra-icon ra-blue">💡</span>
+                                        <span>Explain a Topic</span>
+                                    </button>
+                                    <button type="button" class="rail-ai-action" onclick="launchAiMode('summarize')">
+                                        <span class="ra-icon ra-mint">📝</span>
+                                        <span>Summarise Notes</span>
+                                    </button>
+                                    <button type="button" class="rail-ai-action" onclick="launchAiMode('question')">
+                                        <span class="ra-icon ra-lavender">❓</span>
+                                        <span>Ask a Question</span>
+                                    </button>
+                                    <button type="button" class="rail-ai-action" onclick="quickAskPrompt('Quiz me on Data Structures and DBMS basics with 3 short questions.')">
+                                        <span class="ra-icon ra-yellow">🎯</span>
+                                        <span>Quick Quiz</span>
+                                    </button>
+                                </div>
+
+                                <form class="hero-ai-form rail-ai-form" onsubmit="event.preventDefault(); askFromQuickInput('railAiInput');">
+                                    <input type="text" id="railAiInput" placeholder="Ask anything..." autocomplete="off">
+                                    <button type="submit" class="circle-send-btn" aria-label="Ask AI">
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                            <path d="M22 2L11 13"/>
+                                            <path d="M22 2l-7 20-4-9-9-4 20-7z"/>
+                                        </svg>
+                                    </button>
+                                </form>
+                            </div>
+
+                        </aside>
+
+                    </div>
+
+                </section>
+
+
+                <!-- ================= MY ASSIGNMENTS ================= -->
+                <section id="assignments" class="page hidden">
+
+                    <div class="heading-row">
+                        <div>
+                            <h1>My Assignments</h1>
+                            <p>Manage coursework deadlines, track completion, and sync to your calendar.</p>
+                        </div>
+                        <button type="button" class="primary-btn" onclick="openAssignmentPopup()">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+                            Add Assignment
+                        </button>
+                    </div>
+
+                    <div class="mini-kpi-row">
+                        <div class="mini-kpi mini-blue">
+                            <span>Total</span>
+                            <strong id="asgnStatTotal">0</strong>
+                        </div>
+                        <div class="mini-kpi mini-yellow">
+                            <span>Pending</span>
+                            <strong id="asgnStatPending">0</strong>
+                        </div>
+                        <div class="mini-kpi mini-mint">
+                            <span>Completed</span>
+                            <strong id="asgnStatCompleted">0</strong>
+                        </div>
+                        <div class="mini-kpi mini-rose">
+                            <span>Overdue</span>
+                            <strong id="asgnStatOverdue">0</strong>
+                        </div>
+                    </div>
+
+                    <div class="assignment-toolbar">
+                        <div class="filter-tabs" role="tablist">
+                            <button type="button" class="filter-btn active" data-filter="all" onclick="setAssignmentFilter('all', this)">
+                                All (<span id="allCount">0</span>)
+                            </button>
+                            <button type="button" class="filter-btn" data-filter="pending" onclick="setAssignmentFilter('pending', this)">
+                                Pending (<span id="pendingCount">0</span>)
+                            </button>
+                            <button type="button" class="filter-btn" data-filter="completed" onclick="setAssignmentFilter('completed', this)">
+                                Completed (<span id="completedCount">0</span>)
+                            </button>
+                        </div>
+
+                        <div class="toolbar-controls">
+                            <input type="text" id="assignmentSearch" class="toolbar-input" placeholder="Search assignments..." oninput="displayAssignments()">
+                            <select id="assignmentSubjectFilter" class="toolbar-select" onchange="displayAssignments()">
+                                <option value="all">All Subjects</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div id="assignmentList" class="assignments-grid"></div>
+
+                </section>
+
+
+                <!-- ================= COLLEGE NOTICES ================= -->
+                <section id="notices" class="page hidden">
+
+                    <div class="heading-row">
+                        <div>
+                            <h1>College Notices</h1>
+                            <p>Official announcements, examination updates, and campus events.</p>
+                        </div>
+                        <button type="button" class="primary-btn" onclick="openNoticePopup()">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+                            Post Notice
+                        </button>
+                    </div>
+
+                    <div class="notices-toolbar">
+                        <div class="search-bar-wrap">
+                            <input
+                                type="text"
+                                id="noticeSearch"
+                                class="search"
+                                placeholder="Search notices by title, content, or category..."
+                                onkeyup="searchNotices()"
+                            >
+                        </div>
+
+                        <div class="category-chips" id="noticeCategoryChips">
+                            <button type="button" class="cat-chip active" onclick="setNoticeCategory('All', this)">All</button>
+                            <button type="button" class="cat-chip" onclick="setNoticeCategory('Exams', this)">Exams</button>
+                            <button type="button" class="cat-chip" onclick="setNoticeCategory('Events', this)">Events</button>
+                            <button type="button" class="cat-chip" onclick="setNoticeCategory('Academic', this)">Academic</button>
+                            <button type="button" class="cat-chip" onclick="setNoticeCategory('General', this)">General</button>
+                        </div>
+                    </div>
+
+                    <div id="noticeList" class="notices-grid"></div>
+
+                </section>
+
+
+                <!-- ================= TIMETABLE ================= -->
+                <section id="timetable" class="page hidden">
+
+                    <div class="heading-row">
+                        <div>
+                            <h1>Weekly Timetable</h1>
+                            <p>Your Monday–Friday lecture schedule, lab timings, and room numbers.</p>
+                        </div>
+                        <div class="view-toggle">
+                            <button type="button" class="toggle-pill active" id="ttDayViewBtn" onclick="setTimetableView('day')">Day View</button>
+                            <button type="button" class="toggle-pill" id="ttWeekViewBtn" onclick="setTimetableView('week')">Weekly Grid</button>
+                        </div>
+                    </div>
+
+                    <div id="timetableDayView">
+                        <div class="days" id="timetableDays">
+                            <button type="button" class="day-btn" onclick="showDay('Monday')">Monday</button>
+                            <button type="button" class="day-btn" onclick="showDay('Tuesday')">Tuesday</button>
+                            <button type="button" class="day-btn" onclick="showDay('Wednesday')">Wednesday</button>
+                            <button type="button" class="day-btn" onclick="showDay('Thursday')">Thursday</button>
+                            <button type="button" class="day-btn" onclick="showDay('Friday')">Friday</button>
+                        </div>
+
+                        <div class="panel-card timetable-card">
+                            <div class="panel-head">
+                                <h2 id="dayTitle">Monday</h2>
+                                <span class="subtle-badge" id="dayClassBadge">4 lectures</span>
+                            </div>
+                            <div id="timetableList"></div>
+                        </div>
+                    </div>
+
+                    <div id="timetableWeekView" class="week-grid hidden"></div>
+
+                </section>
+
+
+                <!-- ================= AI STUDY ASSISTANT ================= -->
+                <section id="chat" class="page hidden">
+
+                    <div class="heading-row chat-header-row">
+                        <div>
+                            <h1>AI Study Assistant</h1>
+                            <p>Explain complex topics, summarise notes, check deadlines, and get instant study help.</p>
+                        </div>
+                        <div class="chat-actions">
+                            <span id="chatStatusPill" class="ai-status-pill offline" onclick="openAiSettings()" role="button" tabindex="0" title="Click to configure Gemini API">
+                                <span class="status-dot"></span>
+                                <span id="chatStatusLabel">Smart Campus Mode</span>
+                            </span>
+                            <button type="button" class="action-btn" onclick="openAiSettings()">
+                                Configure API
+                            </button>
+                            <button type="button" class="action-btn secondary" onclick="clearChat()">
+                                Clear Chat
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="chat-layout">
+
+                        <div class="chat-box">
+                            <!-- Assistant Mode Bar -->
+                            <div class="chat-mode-bar" id="chatModeBar">
+                                <button type="button" class="mode-tab active" data-mode="general" onclick="setChatMode('general')">
+                                    💬 General Chat
+                                </button>
+                                <button type="button" class="mode-tab" data-mode="explain" onclick="setChatMode('explain')">
+                                    💡 Explain a Topic
+                                </button>
+                                <button type="button" class="mode-tab" data-mode="summarize" onclick="setChatMode('summarize')">
+                                    📝 Summarise Notes
+                                </button>
+                                <button type="button" class="mode-tab" data-mode="question" onclick="setChatMode('question')">
+                                    ❓ Ask a Question
+                                </button>
+                            </div>
+
+                            <div id="chatModeBanner" class="chat-mode-banner hidden"></div>
+
+                            <div id="chatMessages" class="chat-messages">
+                                <div class="message bot">
+                                    <div class="msg-avatar">
+                                        <img src="assets/ai-mascot.jpg" alt="CampusAI" onerror="this.style.display='none'">
+                                    </div>
+                                    <div class="msg-bubble">
+                                        <b>CampusAI</b>
+                                        <p>Hello Devanshi! 👋 How can I help you today? Ask me to explain a topic, summarise your notes, check pending assignments, show today's timetable, or review college notices!</p>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="chat-suggestions-inline" id="chatSuggestions">
+                                <button type="button" class="suggest-chip" onclick="quickAskPrompt('What assignments are due soon?')">Assignments due soon?</button>
+                                <button type="button" class="suggest-chip" onclick="quickAskPrompt('What classes do I have today?')">Today's timetable</button>
+                                <button type="button" class="suggest-chip" onclick="quickAskPrompt('Show me the latest college notices')">Latest notices</button>
+                                <button type="button" class="suggest-chip" onclick="setChatMode('explain'); prefillChatInput('Explain Normalization in DBMS with simple examples')">Explain DBMS Normalization</button>
+                                <button type="button" class="suggest-chip" onclick="setChatMode('summarize'); prefillChatInput('Summarise the 7 layers of the OSI Model in bullet points')">Summarise OSI Model</button>
+                            </div>
+
+                            <div class="chat-input-area">
+                                <textarea
+                                    id="userInput"
+                                    rows="1"
+                                    placeholder="Ask CampusAI anything (Enter to send, Shift+Enter for new line)..."
+                                    onkeydown="checkEnter(event)"
+                                    autocomplete="off"
+                                ></textarea>
+                                <button type="button" id="sendBtn" class="send-btn" onclick="sendMessage()">
+                                    <span>Send</span>
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                        <path d="M22 2L11 13"/>
+                                        <path d="M22 2l-7 20-4-9-9-4 20-7z"/>
+                                    </svg>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- AI Helper Side Panel -->
+                        <aside class="chat-side-panel">
+                            <div class="panel-card chat-mascot-card">
+                                <img src="assets/ai-mascot.jpg" alt="CampusAI Assistant" class="chat-side-mascot" onerror="this.style.display='none'">
+                                <h3>CampusAI Copilot</h3>
+                                <p>Connected to your live assignments, notices, and weekly timetable for accurate student help.</p>
+                                <div class="live-context-pills" id="chatContextSummary"></div>
+                            </div>
+
+                            <div class="panel-card">
+                                <h3>Study Workflows</h3>
+                                <div class="workflow-list">
+                                    <button type="button" class="workflow-item wf-blue" onclick="setChatMode('explain'); prefillChatInput('Explain Time and Space Complexity with Big-O examples');">
+                                        <strong>Explain a Topic</strong>
+                                        <small>Break down tough concepts clearly</small>
+                                    </button>
+                                    <button type="button" class="workflow-item wf-mint" onclick="setChatMode('summarize'); prefillChatInput('');">
+                                        <strong>Summarise Notes</strong>
+                                        <small>Paste lecture notes for key bullets</small>
+                                    </button>
+                                    <button type="button" class="workflow-item wf-lavender" onclick="setChatMode('question'); prefillChatInput('What is the difference between TCP and UDP?');">
+                                        <strong>Ask a Question</strong>
+                                        <small>Instant doubt solving &amp; answers</small>
+                                    </button>
+                                </div>
+                            </div>
+                        </aside>
+
+                    </div>
+
+                </section>
+
+
+                <!-- ================= STUDY RESOURCES ================= -->
+                <section id="resources" class="page hidden">
+
+                    <div class="heading-row">
+                        <div>
+                            <h1>Study Resources</h1>
+                            <p>Curated notes, cheat sheets, practice guides, and your personal study bookmarks.</p>
+                        </div>
+                        <button type="button" class="primary-btn" onclick="openResourcePopup()">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+                            Add Resource
+                        </button>
+                    </div>
+
+                    <div class="notices-toolbar">
+                        <div class="search-bar-wrap">
+                            <input
+                                type="text"
+                                id="resourceSearch"
+                                class="search"
+                                placeholder="Search notes, subjects, or tags..."
+                                oninput="displayResources()"
+                            >
+                        </div>
+
+                        <div class="category-chips" id="resourceCategoryChips">
+                            <button type="button" class="cat-chip active" onclick="setResourceCategory('All', this)">All</button>
+                            <button type="button" class="cat-chip" onclick="setResourceCategory('Notes', this)">Notes</button>
+                            <button type="button" class="cat-chip" onclick="setResourceCategory('Cheat Sheet', this)">Cheat Sheets</button>
+                            <button type="button" class="cat-chip" onclick="setResourceCategory('Practice', this)">Practice</button>
+                            <button type="button" class="cat-chip" onclick="setResourceCategory('Link', this)">Saved Links</button>
+                        </div>
+                    </div>
+
+                    <div id="resourcesGrid" class="resources-grid"></div>
+
+                </section>
+
+
+                <!-- ================= SETTINGS ================= -->
+                <section id="settings" class="page hidden">
+
+                    <div class="page-header">
+                        <h1>Settings &amp; Preferences</h1>
+                        <p>Personalize your CampusAI profile, optional Gemini AI connection, and local storage data.</p>
+                    </div>
+
+                    <div class="settings-grid">
+
+                        <!-- Student Profile -->
+                        <div class="panel-card">
+                            <div class="panel-head">
+                                <h3>Student Profile</h3>
+                                <span class="subtle-badge">Saved Locally</span>
+                            </div>
+                            <form onsubmit="event.preventDefault(); saveStudentProfile();">
+                                <div class="form-group">
+                                    <label for="profileNameInput">Student Name</label>
+                                    <input type="text" id="profileNameInput" placeholder="e.g. Devanshi Goyal" required>
+                                </div>
+                                <div class="form-group">
+                                    <label for="profileCourseInput">Course / Branch / Year</label>
+                                    <input type="text" id="profileCourseInput" placeholder="e.g. B.Tech CSE • Semester 4">
+                                </div>
+                                <button type="submit" class="primary-btn">Save Profile</button>
+                            </form>
+                        </div>
+
+                        <!-- Gemini API Integration -->
+                        <div class="panel-card">
+                            <div class="panel-head">
+                                <h3>Google Gemini AI API</h3>
+                                <span id="settingsAiBadge" class="ai-status-pill offline">
+                                    <span class="status-dot"></span>
+                                    <span id="settingsAiBadgeText">Offline Mode</span>
+                                </span>
+                            </div>
+                            <p class="panel-desc">
+                                Optionally connect your own Google Gemini API key to unlock live generative responses. Your key stays only in your browser's Local Storage and is never uploaded to GitHub.
+                            </p>
+                            <div class="form-group">
+                                <label for="settingsGeminiKey">API Key</label>
+                                <div class="api-key-input-wrap">
+                                    <input type="password" id="settingsGeminiKey" placeholder="Paste your Gemini API key here">
+                                    <button type="button" class="toggle-eye-btn" onclick="toggleInputVisibility('settingsGeminiKey')" title="Show/Hide API key">👁️</button>
+                                </div>
+                                <small class="helper-text">
+                                    Get a key at <a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener">Google AI Studio &rarr;</a>
+                                </small>
+                            </div>
+                            <div class="form-group">
+                                <label for="settingsGeminiModel">Model Version</label>
+                                <select id="settingsGeminiModel" class="styled-select">
+                                    <option value="gemini-2.0-flash">Gemini 2.0 Flash (Recommended)</option>
+                                    <option value="gemini-2.5-flash">Gemini 2.5 Flash</option>
+                                    <option value="gemini-1.5-flash">Gemini 1.5 Flash</option>
+                                    <option value="gemini-1.5-pro">Gemini 1.5 Pro</option>
+                                </select>
+                            </div>
+                            <div id="settingsApiStatus" class="api-status-msg"></div>
+                            <div class="btn-row">
+                                <button type="button" class="primary-btn" onclick="saveAndTestApiKeyFromSettings()">Save &amp; Test</button>
+                                <button type="button" class="action-btn danger-outline" onclick="clearApiKey()">Remove Key</button>
+                            </div>
+                        </div>
+
+                        <!-- Data & Local Storage -->
+                        <div class="panel-card">
+                            <div class="panel-head">
+                                <h3>Local Storage &amp; Backup</h3>
+                                <span class="subtle-badge">Client-side</span>
+                            </div>
+                            <p class="panel-desc">
+                                All assignments, notices, study resources, and preferences are stored safely in your browser's Local Storage.
+                            </p>
+                            <div class="storage-stats" id="storageStats"></div>
+                            <div class="btn-row">
+                                <button type="button" class="action-btn" onclick="exportCampusData()">Export JSON Backup</button>
+                                <button type="button" class="action-btn danger-outline" onclick="resetDemoData()">Reset Default Data</button>
+                            </div>
+                        </div>
+
+                        <!-- About CampusAI -->
+                        <div class="panel-card">
+                            <div class="panel-head">
+                                <h3>About CampusAI</h3>
+                                <span class="subtle-badge">v2.0 Redesign</span>
+                            </div>
+                            <p class="panel-desc">
+                                CampusAI is a lightweight, zero-dependency student productivity portal built with HTML5, CSS3, and Vanilla JavaScript. It combines coursework tracking, Google Calendar sync, college notices, timetable scheduling, study resources, and optional Gemini AI assistance.
+                            </p>
+                            <div class="about-meta">
+                                <div><strong>Privacy:</strong> No backend server required. API keys stay strictly on your device.</div>
+                                <div><strong>Cloud Sync:</strong> Optional Firebase support via <code>firebase-config.js</code>.</div>
+                            </div>
+                        </div>
+
+                    </div>
+
+                </section>
+
+            </main>
 
         </div>
 
     </div>
 
 
-
-    <!-- ================= AI API SETTINGS POPUP ================= -->
-    <div id="aiSettingsPopup" class="popup">
-
+    <!-- ================= ADD / EDIT ASSIGNMENT POPUP ================= -->
+    <div id="assignmentPopup" class="popup" role="dialog" aria-modal="true" aria-labelledby="assignmentPopupTitle">
         <div class="popup-box">
             <div class="popup-header">
-                <h2>⚙️ Connect Gemini AI API</h2>
-                <button class="close-popup-btn" onclick="closeAiSettings()">&times;</button>
+                <h2 id="assignmentPopupTitle">Add New Assignment</h2>
+                <button type="button" class="close-popup-btn" onclick="closeAssignmentPopup()" aria-label="Close">&times;</button>
+            </div>
+
+            <form id="assignmentForm" onsubmit="event.preventDefault(); saveAssignmentForm();">
+                <input type="hidden" id="editingAssignmentId" value="">
+
+                <div class="form-group">
+                    <label for="assignmentName">Assignment Title *</label>
+                    <input type="text" id="assignmentName" placeholder="e.g. ER Diagram and SQL Queries" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="assignmentSubject">Subject / Course *</label>
+                    <input type="text" id="assignmentSubject" placeholder="e.g. Database Management System" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="assignmentDescription">Description / Instructions</label>
+                    <textarea id="assignmentDescription" rows="3" placeholder="Brief notes, problem numbers, or submission guidelines..."></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label for="assignmentDate">Due Date *</label>
+                    <input type="date" id="assignmentDate" required>
+                </div>
+
+                <div class="popup-buttons">
+                    <button type="submit" class="submit-btn" id="assignmentSubmitBtn">Save Assignment</button>
+                    <button type="button" class="cancel-btn" onclick="closeAssignmentPopup()">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+
+    <!-- ================= ADD NOTICE POPUP ================= -->
+    <div id="noticePopup" class="popup" role="dialog" aria-modal="true" aria-labelledby="noticePopupTitle">
+        <div class="popup-box">
+            <div class="popup-header">
+                <h2 id="noticePopupTitle">Post College Notice</h2>
+                <button type="button" class="close-popup-btn" onclick="closeNoticePopup()" aria-label="Close">&times;</button>
+            </div>
+
+            <form id="noticeForm" onsubmit="event.preventDefault(); addNotice();">
+                <div class="form-group">
+                    <label for="noticeTitle">Notice Title *</label>
+                    <input type="text" id="noticeTitle" placeholder="e.g. Lab Practical Schedule Updated" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="noticeCategory">Category *</label>
+                    <select id="noticeCategory" class="styled-select">
+                        <option value="Academic">Academic</option>
+                        <option value="Exams">Exams</option>
+                        <option value="Events">Events</option>
+                        <option value="General">General</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="noticeContent">Details *</label>
+                    <textarea id="noticeContent" rows="4" placeholder="Write the full announcement details..." required></textarea>
+                </div>
+
+                <div class="popup-buttons">
+                    <button type="submit" class="submit-btn">Post Notice</button>
+                    <button type="button" class="cancel-btn" onclick="closeNoticePopup()">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+
+    <!-- ================= ADD STUDY RESOURCE POPUP ================= -->
+    <div id="resourcePopup" class="popup" role="dialog" aria-modal="true" aria-labelledby="resourcePopupTitle">
+        <div class="popup-box">
+            <div class="popup-header">
+                <h2 id="resourcePopupTitle">Add Study Resource</h2>
+                <button type="button" class="close-popup-btn" onclick="closeResourcePopup()" aria-label="Close">&times;</button>
+            </div>
+
+            <form id="resourceForm" onsubmit="event.preventDefault(); addResource();">
+                <div class="form-group">
+                    <label for="resourceTitle">Title *</label>
+                    <input type="text" id="resourceTitle" placeholder="e.g. DBMS SQL Joins Cheat Sheet" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="resourceSubject">Subject *</label>
+                    <input type="text" id="resourceSubject" placeholder="e.g. Database Management" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="resourceType">Type *</label>
+                    <select id="resourceType" class="styled-select">
+                        <option value="Notes">Notes</option>
+                        <option value="Cheat Sheet">Cheat Sheet</option>
+                        <option value="Practice">Practice</option>
+                        <option value="Link">Saved Link</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="resourceDesc">Summary / Key Notes *</label>
+                    <textarea id="resourceDesc" rows="3" placeholder="Short summary or study notes..." required></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label for="resourceUrl">URL (Optional)</label>
+                    <input type="url" id="resourceUrl" placeholder="https://...">
+                </div>
+
+                <div class="popup-buttons">
+                    <button type="submit" class="submit-btn">Save Resource</button>
+                    <button type="button" class="cancel-btn" onclick="closeResourcePopup()">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+
+    <!-- ================= AI API SETTINGS POPUP ================= -->
+    <div id="aiSettingsPopup" class="popup" role="dialog" aria-modal="true" aria-labelledby="aiSettingsTitle">
+        <div class="popup-box">
+            <div class="popup-header">
+                <h2 id="aiSettingsTitle">Connect Gemini AI API</h2>
+                <button type="button" class="close-popup-btn" onclick="closeAiSettings()" aria-label="Close">&times;</button>
             </div>
 
             <p class="popup-desc">
-                Connect your free Google Gemini API key to activate smart, real-time AI responses aware of your college assignments, notices, and timetable.
+                Connect your optional Google Gemini API key to activate smart, real-time AI responses aware of your college assignments, notices, and timetable. Your key stays solely in browser Local Storage.
             </p>
 
             <div class="form-group">
                 <label for="geminiApiKey">Google Gemini API Key</label>
                 <div class="api-key-input-wrap">
-                    <input
-                        type="password"
-                        id="geminiApiKey"
-                        placeholder="Paste your AIzaSy... key here"
-                    >
-                    <button type="button" class="toggle-eye-btn" onclick="toggleApiKeyVisibility()" title="Toggle visibility">
-                        👁️
-                    </button>
+                    <input type="password" id="geminiApiKey" placeholder="Paste your Gemini API key here">
+                    <button type="button" class="toggle-eye-btn" onclick="toggleApiKeyVisibility()" title="Toggle visibility">👁️</button>
                 </div>
                 <small class="helper-text">
-                    Get a free API key at
-                    <a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener">Google AI Studio &rarr;</a>
+                    Get a free API key at <a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener">Google AI Studio &rarr;</a>
                 </small>
             </div>
 
@@ -393,6 +1098,7 @@
                 <label for="geminiModelSelect">Model Version</label>
                 <select id="geminiModelSelect" class="styled-select">
                     <option value="gemini-2.0-flash" selected>Gemini 2.0 Flash (Fast &amp; Recommended)</option>
+                    <option value="gemini-2.5-flash">Gemini 2.5 Flash</option>
                     <option value="gemini-1.5-flash">Gemini 1.5 Flash</option>
                     <option value="gemini-1.5-pro">Gemini 1.5 Pro</option>
                 </select>
@@ -401,27 +1107,16 @@
             <div id="apiTestStatus" class="api-status-msg"></div>
 
             <div class="popup-buttons">
-                <button type="button" class="submit-btn" onclick="saveAndTestApiKey()">
-                    Save &amp; Test Connection
-                </button>
-
-                <button type="button" class="delete-btn" onclick="clearApiKey()">
-                    Remove Key
-                </button>
-
-                <button type="button" class="cancel-btn" onclick="closeAiSettings()">
-                    Close
-                </button>
+                <button type="button" class="submit-btn" onclick="saveAndTestApiKey()">Save &amp; Test</button>
+                <button type="button" class="delete-btn" onclick="clearApiKey()">Remove Key</button>
+                <button type="button" class="cancel-btn" onclick="closeAiSettings()">Close</button>
             </div>
-
         </div>
-
     </div>
 
 
     <!-- Toast Notification -->
-    <div id="toast" class="toast"></div>
-
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
     <!-- JavaScript -->
     <script src="script.js"></script>
