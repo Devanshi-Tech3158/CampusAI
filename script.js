@@ -60,6 +60,22 @@ var defaultAssignments = [
         description: "Prepare short notes on 7 layers of OSI model, TCP/IP differences, and router configurations.",
         date: "2026-11-05",
         completed: false
+    },
+    {
+        id: "asgn_4",
+        name: "CPU Scheduling Algorithms Simulation",
+        subject: "Operating Systems",
+        description: "Compare FCFS, SJF, and Round Robin scheduling with Gantt charts and average waiting time calculations.",
+        date: "2027-01-05",
+        completed: false
+    },
+    {
+        id: "asgn_5",
+        name: "Responsive Portfolio Landing Page",
+        subject: "Web Development",
+        description: "Build a mobile-friendly landing page using semantic HTML5, CSS Grid, Flexbox, and interactive JS navigation.",
+        date: "2026-12-20",
+        completed: true
     }
 ];
 
