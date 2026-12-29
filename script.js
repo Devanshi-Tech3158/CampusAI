@@ -200,6 +200,34 @@ var assignments = readStorageJson("campusAssignments", defaultAssignments);
 var notices = readStorageJson("campusNotices", defaultNotices);
 var resources = readStorageJson("campusResources", defaultResources);
 
+// One-time seed migration: append newly added default assignments (asgn_4, asgn_5)
+// for returning browsers without overwriting any existing user data.
+(function ensureLatestDefaultAssignments() {
+    var SEED_KEY = "campusAssignmentsSeedVersion";
+    var CURRENT_VERSION = "2";
+    try {
+        if (localStorage.getItem(SEED_KEY) === CURRENT_VERSION) return;
+        var existingIds = {};
+        assignments.forEach(function (a) { existingIds[a.id] = true; });
+        var added = false;
+        ["asgn_4", "asgn_5"].forEach(function (targetId) {
+            if (!existingIds[targetId]) {
+                var seedItem = defaultAssignments.find(function (d) { return d.id === targetId; });
+                if (seedItem) {
+                    assignments.push(JSON.parse(JSON.stringify(seedItem)));
+                    added = true;
+                }
+            }
+        });
+        if (added) {
+            localStorage.setItem("campusAssignments", JSON.stringify(assignments));
+        }
+        localStorage.setItem(SEED_KEY, CURRENT_VERSION);
+    } catch (err) {
+        console.warn("CampusAI seed migration warning:", err);
+    }
+})();
+
 // Keep window.assignments synced for optional integrations.js Firebase sync
 window.assignments = assignments;
 
