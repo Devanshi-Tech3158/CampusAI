@@ -23,7 +23,7 @@
         <aside class="sidebar" id="sidebar" aria-label="Main navigation">
 
             <div class="sidebar-top">
-                <div class="sidebar-brand" onclick="showPage('dashboard')" role="button" tabindex="0">
+                <div class="sidebar-brand" onclick="showPage('dashboard')" onkeydown="handleKeyActivate(event, function(){ showPage('dashboard'); })" role="button" tabindex="0">
                     <div class="brand-logo" aria-hidden="true">
                         <svg viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
                             <path d="M14 5L3 10.5L14 16L25 10.5L14 5Z" fill="white" fill-opacity="0.95"/>
@@ -44,7 +44,7 @@
                 </div>
 
                 <!-- Highlight Status Pill Card -->
-                <div class="sidebar-highlight-card" onclick="openAiSettings()" role="button" tabindex="0" title="Configure Gemini AI API">
+                <div class="sidebar-highlight-card" onclick="openAiSettings()" onkeydown="handleKeyActivate(event, openAiSettings)" role="button" tabindex="0" title="Configure Gemini AI API">
                     <div class="highlight-icon" aria-hidden="true">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                             <path d="M12 3l1.9 5.8a2 2 0 0 0 1.3 1.3L21 12l-5.8 1.9a2 2 0 0 0-1.3 1.3L12 21l-1.9-5.8a2 2 0 0 0-1.3-1.3L3 12l5.8-1.9a2 2 0 0 0 1.3-1.3L12 3z"/>
@@ -147,7 +147,7 @@
                         <p>Your AI study buddy to learn smarter and stay on track.</p>
                         <button type="button" class="promo-btn" onclick="showPage('chat')">Chat with AI</button>
                     </div>
-                    <img src="assets/ai-mascot.jpg" alt="CampusAI mascot" class="promo-mascot" onerror="this.style.display='none'">
+                    <img src="assets/mascot-neutral.png" alt="CampusAI assistant mascot" class="promo-mascot js-mascot-img" onerror="this.style.display='none'">
                 </div>
                 <div id="cloudSyncMount"></div>
             </div>
@@ -254,7 +254,7 @@
                                 <div class="hero-ai-card">
                                     <div class="hero-ai-head">
                                         <div class="hero-ai-avatar">
-                                            <img src="assets/ai-mascot.jpg" alt="CampusAI" onerror="this.style.display='none'">
+                                            <img src="assets/mascot-neutral.png" alt="CampusAI assistant mascot" class="js-mascot-img" onerror="this.style.display='none'">
                                         </div>
                                         <div>
                                             <h3>Ask CampusAI</h3>
@@ -294,7 +294,7 @@
                             <!-- 4 KPI Stat Cards -->
                             <div class="kpi-grid">
 
-                                <article class="kpi-card kpi-blue" onclick="showPage('assignments')" role="button" tabindex="0">
+                                <article class="kpi-card kpi-blue" onclick="showPage('assignments')" onkeydown="handleKeyActivate(event, function(){ showPage('assignments'); })" role="button" tabindex="0">
                                     <div class="kpi-top">
                                         <div class="kpi-icon">
                                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -311,7 +311,7 @@
                                     <p class="kpi-sub" id="totalAssignmentSub">Tracked in Local Storage</p>
                                 </article>
 
-                                <article class="kpi-card kpi-yellow" onclick="openAssignmentsWithFilter('pending')" role="button" tabindex="0">
+                                <article class="kpi-card kpi-yellow" onclick="openAssignmentsWithFilter('pending')" onkeydown="handleKeyActivate(event, function(){ openAssignmentsWithFilter('pending'); })" role="button" tabindex="0">
                                     <div class="kpi-top">
                                         <div class="kpi-icon">
                                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -327,7 +327,7 @@
                                     <p class="kpi-sub" id="pendingAssignmentSub">Needs attention</p>
                                 </article>
 
-                                <article class="kpi-card kpi-mint" onclick="openAssignmentsWithFilter('completed')" role="button" tabindex="0">
+                                <article class="kpi-card kpi-mint" onclick="openAssignmentsWithFilter('completed')" onkeydown="handleKeyActivate(event, function(){ openAssignmentsWithFilter('completed'); })" role="button" tabindex="0">
                                     <div class="kpi-top">
                                         <div class="kpi-icon">
                                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -343,7 +343,7 @@
                                     <p class="kpi-sub" id="completedAssignmentSub">0% completion rate</p>
                                 </article>
 
-                                <article class="kpi-card kpi-lavender" onclick="showPage('notices')" role="button" tabindex="0">
+                                <article class="kpi-card kpi-lavender" onclick="showPage('notices')" onkeydown="handleKeyActivate(event, function(){ showPage('notices'); })" role="button" tabindex="0">
                                     <div class="kpi-top">
                                         <div class="kpi-icon">
                                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -508,7 +508,7 @@
                                         <span class="rail-ai-badge">AI Study Assistant</span>
                                         <p id="railAiGreeting">Hi Devanshi! What would you like to learn today?</p>
                                     </div>
-                                    <img src="assets/ai-mascot.jpg" alt="CampusAI Assistant" class="rail-mascot" onerror="this.style.display='none'">
+                                    <img src="assets/mascot-neutral.png" alt="CampusAI Assistant" class="rail-mascot js-mascot-img" onerror="this.style.display='none'">
                                 </div>
 
                                 <div class="rail-ai-grid">
@@ -692,7 +692,7 @@
                             <p>Explain complex topics, summarise notes, check deadlines, and get instant study help.</p>
                         </div>
                         <div class="chat-actions">
-                            <span id="chatStatusPill" class="ai-status-pill offline" onclick="openAiSettings()" role="button" tabindex="0" title="Click to configure Gemini API">
+                            <span id="chatStatusPill" class="ai-status-pill offline" onclick="openAiSettings()" onkeydown="handleKeyActivate(event, openAiSettings)" role="button" tabindex="0" title="Click to configure Gemini API">
                                 <span class="status-dot"></span>
                                 <span id="chatStatusLabel">Smart Campus Mode</span>
                             </span>
@@ -729,7 +729,7 @@
                             <div id="chatMessages" class="chat-messages">
                                 <div class="message bot">
                                     <div class="msg-avatar">
-                                        <img src="assets/ai-mascot.jpg" alt="CampusAI" onerror="this.style.display='none'">
+                                        <img src="assets/mascot-neutral.png" alt="CampusAI assistant mascot" class="js-mascot-img" onerror="this.style.display='none'">
                                     </div>
                                     <div class="msg-bubble">
                                         <b>CampusAI</b>
@@ -767,7 +767,7 @@
                         <!-- AI Helper Side Panel -->
                         <aside class="chat-side-panel">
                             <div class="panel-card chat-mascot-card">
-                                <img src="assets/ai-mascot.jpg" alt="CampusAI Assistant" class="chat-side-mascot" onerror="this.style.display='none'">
+                                <img src="assets/mascot-neutral.png" alt="CampusAI Assistant" class="chat-side-mascot js-mascot-img" onerror="this.style.display='none'">
                                 <h3>CampusAI Copilot</h3>
                                 <p>Connected to your live assignments, notices, and weekly timetable for accurate student help.</p>
                                 <div class="live-context-pills" id="chatContextSummary"></div>
@@ -846,6 +846,55 @@
 
                     <div class="settings-grid">
 
+                        <!-- Personalise Your Mascot -->
+                        <div class="panel-card mascot-settings-card">
+                            <div class="panel-head">
+                                <h3>Personalise Your Mascot</h3>
+                                <span class="subtle-badge" id="mascotSavedBadge">Default: Neutral</span>
+                            </div>
+                            <p class="panel-desc">
+                                Choose your preferred CampusAI assistant avatar. Your selection is saved locally and never guessed from your name.
+                            </p>
+
+                            <div class="mascot-preview-bar" aria-live="polite">
+                                <div class="mascot-preview-frame">
+                                    <img id="mascotPreviewImg" src="assets/mascot-neutral.png" alt="Selected mascot preview">
+                                </div>
+                                <div class="mascot-preview-meta">
+                                    <strong id="mascotPreviewTitle">Gender-Neutral Assistant</strong>
+                                    <small id="mascotPreviewDesc">Friendly CampusAI robot buddy — active everywhere in the app.</small>
+                                </div>
+                            </div>
+
+                            <div class="mascot-options-grid" role="radiogroup" aria-label="Choose CampusAI mascot">
+                                <label class="mascot-option-card" data-mascot="female">
+                                    <input type="radio" name="mascotChoice" value="female" onchange="previewMascotChoice('female')">
+                                    <img src="assets/mascot-female.png" alt="Female Student mascot">
+                                    <span class="mascot-opt-title">Female Student</span>
+                                    <small class="mascot-opt-sub">Friendly student buddy</small>
+                                </label>
+
+                                <label class="mascot-option-card" data-mascot="male">
+                                    <input type="radio" name="mascotChoice" value="male" onchange="previewMascotChoice('male')">
+                                    <img src="assets/mascot-male.png" alt="Male Student mascot">
+                                    <span class="mascot-opt-title">Male Student</span>
+                                    <small class="mascot-opt-sub">Helpful peer assistant</small>
+                                </label>
+
+                                <label class="mascot-option-card selected" data-mascot="neutral">
+                                    <input type="radio" name="mascotChoice" value="neutral" checked onchange="previewMascotChoice('neutral')">
+                                    <img src="assets/mascot-neutral.png" alt="Gender-Neutral Assistant mascot">
+                                    <span class="mascot-opt-title">Gender-Neutral</span>
+                                    <small class="mascot-opt-sub">Classic AI robot buddy</small>
+                                </label>
+                            </div>
+
+                            <div class="btn-row mascot-save-row">
+                                <button type="button" class="primary-btn" onclick="saveMascotPreference()">Save Mascot</button>
+                                <button type="button" class="action-btn secondary" onclick="resetMascotPreview()">Cancel Preview</button>
+                            </div>
+                        </div>
+
                         <!-- Student Profile -->
                         <div class="panel-card">
                             <div class="panel-head">
@@ -855,11 +904,11 @@
                             <form onsubmit="event.preventDefault(); saveStudentProfile();">
                                 <div class="form-group">
                                     <label for="profileNameInput">Student Name</label>
-                                    <input type="text" id="profileNameInput" placeholder="e.g. Devanshi Goyal" required>
+                                    <input type="text" id="profileNameInput" placeholder="e.g. Devanshi Goyal" maxlength="60" required>
                                 </div>
                                 <div class="form-group">
                                     <label for="profileCourseInput">Course / Branch / Year</label>
-                                    <input type="text" id="profileCourseInput" placeholder="e.g. B.Tech CSE • Semester 4">
+                                    <input type="text" id="profileCourseInput" placeholder="e.g. B.Tech CSE • Semester 4" maxlength="60">
                                 </div>
                                 <button type="submit" class="primary-btn">Save Profile</button>
                             </form>
@@ -875,7 +924,7 @@
                                 </span>
                             </div>
                             <p class="panel-desc">
-                                Optionally connect your own Google Gemini API key to unlock live generative responses. Your key stays only in your browser's Local Storage and is never uploaded to GitHub.
+                                Optional bring-your-own Google Gemini API key stored only in your browser's Local Storage and sent via the <code>x-goog-api-key</code> header. For shared public deployments, use the included <code>server/server.js</code> proxy with a server-side <code>GEMINI_API_KEY</code>.
                             </p>
                             <div class="form-group">
                                 <label for="settingsGeminiKey">API Key</label>
@@ -929,8 +978,8 @@
                                 CampusAI is a lightweight, zero-dependency student productivity portal built with HTML5, CSS3, and Vanilla JavaScript. It combines coursework tracking, Google Calendar sync, college notices, timetable scheduling, study resources, and optional Gemini AI assistance.
                             </p>
                             <div class="about-meta">
-                                <div><strong>Privacy:</strong> No backend server required. API keys stay strictly on your device.</div>
-                                <div><strong>Cloud Sync:</strong> Optional Firebase support via <code>firebase-config.js</code>.</div>
+                                <div><strong>Privacy:</strong> No hardcoded keys. Client BYO keys stay strictly on your device; optional backend proxy lives in <code>server/server.js</code>.</div>
+                                <div><strong>Cloud Sync:</strong> Optional read-only Firebase scaffold via <code>firebase-config.js</code> (unconfigured by default).</div>
                             </div>
                         </div>
 

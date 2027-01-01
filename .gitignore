@@ -1,0 +1,17 @@
+# Environment variables & secrets (NEVER commit these)
+.env
+.env.*
+!.env.example
+
+# Dependencies
+node_modules/
+server/node_modules/
+
+# Logs & OS files
+*.log
+.DS_Store
+Thumbs.db
+
+# Local editor/browser scratch files
+.vscode/
+chrome-profile/

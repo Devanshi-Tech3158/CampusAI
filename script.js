@@ -7,15 +7,61 @@
 /* --------------------------------------------------------------------------
    SAFE STORAGE HELPERS
    -------------------------------------------------------------------------- */
-function readStorageJson(key, fallback) {
+function readStorageJson(key, fallback, expectedType) {
     try {
         var raw = localStorage.getItem(key);
         if (!raw) return fallback;
         var parsed = JSON.parse(raw);
-        return parsed !== null && parsed !== undefined ? parsed : fallback;
+        if (parsed === null || parsed === undefined) return fallback;
+        if (expectedType === "array" && !Array.isArray(parsed)) {
+            console.warn("CampusAI storage type mismatch for " + key + ": expected array.");
+            return fallback;
+        }
+        if (expectedType === "object" && (typeof parsed !== "object" || Array.isArray(parsed))) {
+            console.warn("CampusAI storage type mismatch for " + key + ": expected object.");
+            return fallback;
+        }
+        return parsed;
     } catch (err) {
         console.warn("CampusAI storage read warning for " + key + ":", err);
         return fallback;
+    }
+}
+
+function isValidDateStr(dateStr) {
+    if (typeof dateStr !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) return false;
+    var parts = dateStr.split("-").map(Number);
+    var d = new Date(parts[0], parts[1] - 1, parts[2]);
+    return !isNaN(d.getTime()) &&
+        d.getFullYear() === parts[0] &&
+        d.getMonth() === parts[1] - 1 &&
+        d.getDate() === parts[2];
+}
+
+function sanitizeUrl(url) {
+    if (typeof url !== "string") return "";
+    var trimmed = url.trim();
+    if (!trimmed) return "";
+    try {
+        var parsed = new URL(trimmed);
+        return (parsed.protocol === "https:" || parsed.protocol === "http:") ? parsed.href : "";
+    } catch (err) {
+        return "";
+    }
+}
+
+function escapeIcsText(str) {
+    return String(str || "")
+        .replace(/\\/g, "\\\\")
+        .replace(/;/g, "\\;")
+        .replace(/,/g, "\\,")
+        .replace(/\r?\n/g, "\\n");
+}
+
+function handleKeyActivate(event, callback) {
+    if (event.key === "Enter" || event.key === " ") {
+        event.preventDefault();
+        if (typeof callback === "function") callback();
     }
 }
 
@@ -194,11 +240,55 @@ var timetable = {
     ]
 };
 
-// Active Application State
-var studentProfile = readStorageJson("campusProfile", defaultProfile);
-var assignments = readStorageJson("campusAssignments", defaultAssignments);
-var notices = readStorageJson("campusNotices", defaultNotices);
-var resources = readStorageJson("campusResources", defaultResources);
+// Active Application State (type-checked against corrupted LocalStorage)
+var studentProfile = readStorageJson("campusProfile", defaultProfile, "object");
+var assignments = readStorageJson("campusAssignments", defaultAssignments, "array");
+var notices = readStorageJson("campusNotices", defaultNotices, "array");
+var resources = readStorageJson("campusResources", defaultResources, "array");
+
+// Personalised Mascot Configuration (neutral by default; never inferred from name)
+var MASCOT_STORAGE_KEY = "campusMascot";
+var MASCOT_OPTIONS = {
+    neutral: {
+        id: "neutral",
+        label: "Gender-Neutral Assistant",
+        desc: "Classic CampusAI robot buddy — active everywhere in the app.",
+        badge: "Default: Neutral",
+        src: "assets/mascot-neutral.png"
+    },
+    female: {
+        id: "female",
+        label: "Female Student",
+        desc: "Friendly student study buddy — active everywhere in the app.",
+        badge: "Selected: Female",
+        src: "assets/mascot-female.png"
+    },
+    male: {
+        id: "male",
+        label: "Male Student",
+        desc: "Helpful peer study assistant — active everywhere in the app.",
+        badge: "Selected: Male",
+        src: "assets/mascot-male.png"
+    }
+};
+
+function getSavedMascotId() {
+    try {
+        var stored = localStorage.getItem(MASCOT_STORAGE_KEY);
+        return MASCOT_OPTIONS[stored] ? stored : "neutral";
+    } catch (err) {
+        return "neutral";
+    }
+}
+
+function getMascotConfig(id) {
+    var key = id || getSavedMascotId();
+    return MASCOT_OPTIONS[key] || MASCOT_OPTIONS.neutral;
+}
+
+var selectedMascot = getSavedMascotId();
+var previewMascot = selectedMascot;
+var isAiRequestInFlight = false;
 
 // One-time seed migration: append newly added default assignments (asgn_4, asgn_5)
 // for returning browsers without overwriting any existing user data.
@@ -399,12 +489,79 @@ function saveStudentProfile() {
     }
 
     studentProfile = {
-        name: name,
-        course: course || "Student"
+        name: name.slice(0, 60),
+        course: (course || "Student").slice(0, 60)
     };
     localStorage.setItem("campusProfile", JSON.stringify(studentProfile));
     applyProfileUI();
     showToast("Profile updated successfully!", "success");
+}
+
+/* --------------------------------------------------------------------------
+   PERSONALISED MASCOT LOGIC
+   -------------------------------------------------------------------------- */
+function applyMascotUI() {
+    var cfg = getMascotConfig(selectedMascot);
+    var imgs = document.querySelectorAll(".js-mascot-img");
+    imgs.forEach(function (img) {
+        img.src = cfg.src;
+        img.alt = "CampusAI – " + cfg.label;
+        img.style.display = "";
+    });
+    syncMascotSettingsUI(previewMascot || selectedMascot);
+}
+
+function syncMascotSettingsUI(activeId) {
+    var cfg = getMascotConfig(activeId);
+    var savedCfg = getMascotConfig(selectedMascot);
+
+    var previewImg = document.getElementById("mascotPreviewImg");
+    var previewTitle = document.getElementById("mascotPreviewTitle");
+    var previewDesc = document.getElementById("mascotPreviewDesc");
+    var savedBadge = document.getElementById("mascotSavedBadge");
+
+    if (previewImg) {
+        previewImg.src = cfg.src;
+        previewImg.alt = cfg.label + " preview";
+    }
+    if (previewTitle) previewTitle.innerText = cfg.label;
+    if (previewDesc) {
+        previewDesc.innerText = activeId === selectedMascot
+            ? cfg.desc
+            : "Previewing " + cfg.label + " — click \"Save Mascot\" to apply everywhere.";
+    }
+    if (savedBadge) savedBadge.innerText = savedCfg.badge;
+
+    var cards = document.querySelectorAll(".mascot-option-card");
+    cards.forEach(function (card) {
+        var cardId = card.getAttribute("data-mascot");
+        var isMatch = cardId === activeId;
+        card.classList.toggle("selected", isMatch);
+        var radio = card.querySelector('input[type="radio"]');
+        if (radio) radio.checked = isMatch;
+    });
+}
+
+function previewMascotChoice(id) {
+    previewMascot = MASCOT_OPTIONS[id] ? id : "neutral";
+    syncMascotSettingsUI(previewMascot);
+}
+
+function resetMascotPreview() {
+    previewMascot = selectedMascot;
+    syncMascotSettingsUI(selectedMascot);
+    showToast("Preview reset to saved mascot.", "info");
+}
+
+function saveMascotPreference() {
+    selectedMascot = MASCOT_OPTIONS[previewMascot] ? previewMascot : "neutral";
+    try {
+        localStorage.setItem(MASCOT_STORAGE_KEY, selectedMascot);
+    } catch (err) {
+        console.warn("Unable to persist mascot choice:", err);
+    }
+    applyMascotUI();
+    showToast("Mascot updated to " + getMascotConfig(selectedMascot).label + "!", "success");
 }
 
 /* --------------------------------------------------------------------------
@@ -414,7 +571,7 @@ function getDueStatus(dateStr, isCompleted) {
     if (isCompleted) {
         return { text: "Completed", className: "badge-completed", isOverdue: false };
     }
-    if (!dateStr) {
+    if (!isValidDateStr(dateStr)) {
         return { text: "No Due Date", className: "badge-upcoming", isOverdue: false };
     }
 
@@ -449,7 +606,7 @@ function getDueStatus(dateStr, isCompleted) {
 }
 
 function formatDisplayDate(dateStr) {
-    if (!dateStr) return "N/A";
+    if (!isValidDateStr(dateStr)) return "N/A";
     var parts = dateStr.split("-").map(Number);
     var date = new Date(parts[0], parts[1] - 1, parts[2]);
     return date.toLocaleDateString("en-GB", {
@@ -460,15 +617,16 @@ function formatDisplayDate(dateStr) {
 }
 
 function getGoogleCalendarUrl(assignment) {
-    var title = encodeURIComponent(assignment.name + " (" + assignment.subject + " Due)");
+    var safeDate = isValidDateStr(assignment.date) ? assignment.date : getRelativeDateISO(1);
+    var title = encodeURIComponent((assignment.name || "Assignment") + " (" + (assignment.subject || "Course") + " Due)");
     var details = encodeURIComponent(
-        "Subject: " + assignment.subject + "\n" +
+        "Subject: " + (assignment.subject || "Course") + "\n" +
         "Details: " + (assignment.description || "Coursework Assignment") + "\n\n" +
         "Tracked via CampusAI Student Help Assistant"
     );
 
-    var dateClean = assignment.date.replace(/-/g, "");
-    var parts = assignment.date.split("-").map(Number);
+    var dateClean = safeDate.replace(/-/g, "");
+    var parts = safeDate.split("-").map(Number);
     var nextDay = new Date(parts[0], parts[1] - 1, parts[2] + 1);
     var nextClean = nextDay.getFullYear() +
         String(nextDay.getMonth() + 1).padStart(2, "0") +
@@ -489,8 +647,9 @@ function downloadIcsFile(id) {
     var assignment = assignments.find(function (a) { return a.id === id; });
     if (!assignment) return;
 
-    var dateClean = assignment.date.replace(/-/g, "");
-    var parts = assignment.date.split("-").map(Number);
+    var safeDate = isValidDateStr(assignment.date) ? assignment.date : getRelativeDateISO(1);
+    var dateClean = safeDate.replace(/-/g, "");
+    var parts = safeDate.split("-").map(Number);
     var nextDay = new Date(parts[0], parts[1] - 1, parts[2] + 1);
     var nextClean = nextDay.getFullYear() +
         String(nextDay.getMonth() + 1).padStart(2, "0") +
@@ -501,12 +660,12 @@ function downloadIcsFile(id) {
         "VERSION:2.0",
         "PRODID:-//CampusAI//Student Help Desk//EN",
         "BEGIN:VEVENT",
-        "UID:campusai-" + assignment.id + "@campusai.local",
+        "UID:campusai-" + escapeIcsText(assignment.id) + "@campusai.local",
         "DTSTAMP:" + dateClean + "T090000Z",
         "DTSTART;VALUE=DATE:" + dateClean,
         "DTEND;VALUE=DATE:" + nextClean,
-        "SUMMARY:" + assignment.name + " (" + assignment.subject + ")",
-        "DESCRIPTION:" + (assignment.description || "").replace(/\n/g, "\\n"),
+        "SUMMARY:" + escapeIcsText((assignment.name || "Assignment") + " (" + (assignment.subject || "Course") + ")"),
+        "DESCRIPTION:" + escapeIcsText(assignment.description || ""),
         "STATUS:CONFIRMED",
         "END:VEVENT",
         "END:VCALENDAR"
@@ -861,10 +1020,6 @@ function searchNotices() {
     displayNotices(input ? input.value : "");
 }
 
-function searchNotice() {
-    searchNotices();
-}
-
 function setNoticeCategory(category, btn) {
     currentNoticeCategory = category;
     var chips = document.querySelectorAll("#noticeCategoryChips .cat-chip");
@@ -993,6 +1148,7 @@ function displayResources() {
             : res.type === "Link" ? "pill-blue"
             : "badge-completed";
 
+        var safeResourceUrl = sanitizeUrl(res.url);
         var card = document.createElement("article");
         card.className = "resource-card";
         card.innerHTML = [
@@ -1008,7 +1164,7 @@ function displayResources() {
             '<div class="resource-actions">',
             '  <button type="button" class="btn-action cal-btn" onclick="askAiAboutResource(\'' + escapeAttr(res.id) + '\', \'explain\')">Explain</button>',
             '  <button type="button" class="btn-action toggle-btn" onclick="askAiAboutResource(\'' + escapeAttr(res.id) + '\', \'summarize\')">Summarise</button>',
-            (res.url ? '<a class="btn-action" href="' + escapeAttr(res.url) + '" target="_blank" rel="noopener noreferrer" style="text-decoration:none;">Open Link ↗</a>' : ''),
+            (safeResourceUrl ? '<a class="btn-action" href="' + escapeAttr(safeResourceUrl) + '" target="_blank" rel="noopener noreferrer" style="text-decoration:none;">Open Link ↗</a>' : ''),
             (res.custom ? '<button type="button" class="btn-action delete-btn" onclick="deleteResource(\'' + escapeAttr(res.id) + '\')">Delete</button>' : ''),
             '</div>'
         ].join("");
@@ -1055,9 +1211,13 @@ function addResource() {
         return;
     }
 
-    if (url && !/^https?:\/\//i.test(url)) {
-        showToast("Resource URL must start with http:// or https://", "warning");
-        return;
+    var cleanUrl = "";
+    if (url) {
+        cleanUrl = sanitizeUrl(url);
+        if (!cleanUrl) {
+            showToast("Resource URL must be a valid http:// or https:// link.", "warning");
+            return;
+        }
     }
 
     resources.unshift({
@@ -1066,7 +1226,7 @@ function addResource() {
         subject: subject,
         type: type,
         description: desc,
-        url: url,
+        url: cleanUrl,
         custom: true
     });
 
@@ -1841,10 +2001,13 @@ async function verifyAndPersistGeminiKey(key, model, statusEl, shouldCloseModal)
     }
 
     try {
-        var testUrl = "https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(model) + ":generateContent?key=" + encodeURIComponent(key);
+        var testUrl = "https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(model) + ":generateContent";
         var response = await fetch(testUrl, {
             method: "POST",
-            headers: { "Content-Type": "application/json" },
+            headers: {
+                "Content-Type": "application/json",
+                "x-goog-api-key": key
+            },
             body: JSON.stringify({
                 contents: [{ parts: [{ text: "Reply with OK if you can read this." }] }]
             })
@@ -1965,10 +2128,14 @@ function buildCampusContext() {
 
 async function sendMessage() {
     var input = document.getElementById("userInput");
-    if (!input) return;
+    var sendBtn = document.getElementById("sendBtn");
+    if (!input || isAiRequestInFlight) return;
 
     var rawText = input.value.trim();
     if (!rawText) return;
+
+    isAiRequestInFlight = true;
+    if (sendBtn) sendBtn.disabled = true;
 
     appendMessage(rawText, "user");
     input.value = "";
@@ -1983,7 +2150,7 @@ async function sendMessage() {
 
     if (apiKey) {
         try {
-            var url = "https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(model) + ":generateContent?key=" + encodeURIComponent(apiKey);
+            var url = "https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(model) + ":generateContent";
             var systemPrompt = [
                 "You are CampusAI, a friendly, encouraging, and accurate EdTech student assistant.",
                 "Answer using the live campus data provided below when relevant, and give clear educational explanations for study questions.",
@@ -1994,7 +2161,10 @@ async function sendMessage() {
 
             var response = await fetch(url, {
                 method: "POST",
-                headers: { "Content-Type": "application/json" },
+                headers: {
+                    "Content-Type": "application/json",
+                    "x-goog-api-key": apiKey
+                },
                 body: JSON.stringify({
                     contents: [{
                         role: "user",
@@ -2028,11 +2198,16 @@ async function sendMessage() {
             removeMessage(thinkingDiv);
             appendMessage("⚠️ *Network error connecting to Gemini API. Showing Smart Campus answer instead:*", "bot");
             appendMessage(getSmartAnswer(rawText, currentChatMode), "bot");
+        } finally {
+            isAiRequestInFlight = false;
+            if (sendBtn) sendBtn.disabled = false;
         }
     } else {
         setTimeout(function () {
             removeMessage(thinkingDiv);
             appendMessage(getSmartAnswer(rawText, currentChatMode), "bot");
+            isAiRequestInFlight = false;
+            if (sendBtn) sendBtn.disabled = false;
         }, 380);
     }
 }
@@ -2109,12 +2284,13 @@ function appendMessage(text, type) {
     var chatBox = document.getElementById("chatMessages");
     if (!chatBox) return null;
 
+    var mascot = getMascotConfig(selectedMascot);
     var div = document.createElement("div");
     div.className = "message " + type;
 
     var author = type === "bot" ? "CampusAI" : "You";
     var avatarHtml = type === "bot"
-        ? '<img src="assets/ai-mascot.jpg" alt="CampusAI" onerror="this.style.display=\'none\'">'
+        ? '<img src="' + escapeAttr(mascot.src) + '" alt="CampusAI – ' + escapeAttr(mascot.label) + '" class="js-mascot-img" onerror="this.style.display=\'none\'">'
         : escapeHtml(getInitials(studentProfile.name));
 
     div.innerHTML = [
@@ -2131,10 +2307,11 @@ function appendThinkingMessage() {
     var chatBox = document.getElementById("chatMessages");
     if (!chatBox) return null;
 
+    var mascot = getMascotConfig(selectedMascot);
     var div = document.createElement("div");
     div.className = "message bot thinking-msg";
     div.innerHTML = [
-        '<div class="msg-avatar"><img src="assets/ai-mascot.jpg" alt="CampusAI" onerror="this.style.display=\'none\'"></div>',
+        '<div class="msg-avatar"><img src="' + escapeAttr(mascot.src) + '" alt="CampusAI – ' + escapeAttr(mascot.label) + '" class="js-mascot-img" onerror="this.style.display=\'none\'"></div>',
         '<div class="msg-bubble"><b>CampusAI</b><div class="thinking-dots"><span></span><span></span><span></span></div></div>'
     ].join("");
     chatBox.appendChild(div);
@@ -2149,9 +2326,10 @@ function removeMessage(element) {
 function clearChat() {
     var chatBox = document.getElementById("chatMessages");
     if (!chatBox) return;
+    var mascot = getMascotConfig(selectedMascot);
     chatBox.innerHTML = [
         '<div class="message bot">',
-        '  <div class="msg-avatar"><img src="assets/ai-mascot.jpg" alt="CampusAI" onerror="this.style.display=\'none\'"></div>',
+        '  <div class="msg-avatar"><img src="' + escapeAttr(mascot.src) + '" alt="CampusAI – ' + escapeAttr(mascot.label) + '" class="js-mascot-img" onerror="this.style.display=\'none\'"></div>',
         '  <div class="msg-bubble"><b>CampusAI</b><p>Hello ' + escapeHtml(getFirstName(studentProfile.name)) + '! 👋 Chat history cleared. How can I help you study today?</p></div>',
         '</div>'
     ].join("");
@@ -2214,12 +2392,15 @@ function populateSettingsPage() {
     }
 
     updateAiStatusIndicator();
+    previewMascot = selectedMascot;
+    syncMascotSettingsUI(selectedMascot);
 }
 
 function exportCampusData() {
     var backup = {
         exportedAt: new Date().toISOString(),
         profile: studentProfile,
+        mascot: selectedMascot,
         assignments: assignments,
         notices: notices,
         resources: resources
@@ -2237,22 +2418,27 @@ function exportCampusData() {
 }
 
 function resetDemoData() {
-    if (!confirm("Reset assignments, notices, study resources, and profile back to default CampusAI data? (Your Gemini API key will remain untouched.)")) return;
+    if (!confirm("Reset assignments, notices, study resources, profile, and mascot back to default CampusAI data? (Your Gemini API key will remain untouched.)")) return;
 
     assignments = JSON.parse(JSON.stringify(defaultAssignments));
     notices = JSON.parse(JSON.stringify(defaultNotices));
     resources = JSON.parse(JSON.stringify(defaultResources));
     studentProfile = JSON.parse(JSON.stringify(defaultProfile));
+    selectedMascot = "neutral";
+    previewMascot = "neutral";
 
     saveAssignments();
+    localStorage.setItem("campusAssignmentsSeedVersion", "2");
     localStorage.setItem("campusNotices", JSON.stringify(notices));
     saveResources();
     localStorage.setItem("campusProfile", JSON.stringify(studentProfile));
+    localStorage.setItem(MASCOT_STORAGE_KEY, selectedMascot);
 
     populateSubjectFilterOptions();
     displayAssignments();
     displayNotices();
     displayResources();
+    applyMascotUI();
     updateDashboard();
     populateSettingsPage();
     showToast("Default CampusAI data restored.", "info");
@@ -2297,6 +2483,7 @@ function showToast(message, type) {
    -------------------------------------------------------------------------- */
 document.addEventListener("DOMContentLoaded", function () {
     applyProfileUI();
+    applyMascotUI();
     populateSubjectFilterOptions();
     displayAssignments();
     displayNotices();

@@ -13,7 +13,7 @@ async function initOptionalFirebase() {
     const { initializeApp } = await import("https://www.gstatic.com/firebasejs/11.3.0/firebase-app.js");
     const { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } =
       await import("https://www.gstatic.com/firebasejs/11.3.0/firebase-auth.js");
-    const { getFirestore, collection, addDoc, getDocs, deleteDoc, doc, serverTimestamp } =
+    const { getFirestore, collection, getDocs } =
       await import("https://www.gstatic.com/firebasejs/11.3.0/firebase-firestore.js");
 
     const app = initializeApp(firebaseConfig);
@@ -39,11 +39,16 @@ async function initOptionalFirebase() {
       const authStatus = document.getElementById("cloudAuthStatus");
 
       authBtn.onclick = async () => {
-        if (currentUser) {
-          await signOut(auth);
-        } else {
-          const provider = new GoogleAuthProvider();
-          await signInWithPopup(auth, provider);
+        try {
+          if (currentUser) {
+            await signOut(auth);
+          } else {
+            const provider = new GoogleAuthProvider();
+            await signInWithPopup(auth, provider);
+          }
+        } catch (err) {
+          console.warn("Cloud sign-in cancelled or failed:", err.message);
+          authStatus.textContent = "Cloud Sync: Sign-in failed (" + (err.code || "cancelled") + ")";
         }
       };
 

@@ -52,9 +52,10 @@ Built purely with **HTML5, CSS3, and Vanilla JavaScript**, CampusAI runs complet
   - Curated CSE notes, cheat sheets, practice guides, and web links matched to your subjects.
   - Search and filter by type (*Notes*, *Cheat Sheets*, *Practice*, *Saved Links*).
   - Add/delete your own custom notes and bookmarks, plus one-click **Explain** and **Summarise** AI shortcuts.
-- ⚙️ **Settings & Data Management**:
+- ⚙️ **Settings, Mascot Personalisation & Data Management**:
+  - **Personalise Your Mascot**: Choose between **Female Student**, **Male Student**, or **Gender-Neutral Assistant** (default) with a live preview before saving. Your choice persists in Local Storage (`campusMascot`) and updates the mascot across every dashboard card, chat avatar, and side panel. Never inferred from your name.
   - Editable student profile (name and course/branch) that updates greetings across the app.
-  - Inline optional **Gemini AI API** setup (your key stays solely in browser Local Storage and is never exposed or uploaded).
+  - Inline optional **Gemini AI API** setup (your BYO key stays solely in browser Local Storage and is sent via the `x-goog-api-key` header). For shared production deployments, use the included optional `server/server.js` proxy with a server-side `GEMINI_API_KEY`.
   - Live Local Storage usage stats, **Export JSON Backup**, and **Reset Default Data** controls.
 - 🔍 **Global Search & Notifications**:
   - Sticky top search bar (`Ctrl K`) searching across assignments, notices, study resources, and classes.
@@ -79,12 +80,20 @@ Built purely with **HTML5, CSS3, and Vanilla JavaScript**, CampusAI runs complet
 ```text
 CampusAI/
 ├── assets/
-│   ├── ai-mascot.jpg      # CampusAI mascot illustration
+│   ├── ai-mascot.jpg      # Legacy CampusAI mascot artwork (preserved)
+│   ├── mascot-female.png  # Female Student mascot option (512×512)
+│   ├── mascot-male.png    # Male Student mascot option (512×512)
+│   ├── mascot-neutral.png # Gender-Neutral Assistant mascot (default, 512×512)
 │   └── student-hero.jpg   # Welcome banner student illustration
+├── server/
+│   ├── package.json       # Optional zero-dependency Gemini backend proxy
+│   └── server.js          # Server-side proxy reading GEMINI_API_KEY from .env
+├── .env.example           # Template for server-side Gemini env variables
+├── .gitignore             # Excludes .env, secrets, and node_modules
 ├── index.html             # Dashboard shell, pages, and modal dialogs
 ├── style.css              # Pastel EdTech theme and responsive styles
-├── script.js              # Core logic, Local Storage, charts, Gemini AI & search
-├── integrations.js        # Optional Firebase auth & cloud sync
+├── script.js              # Core logic, Local Storage, charts, mascots & Gemini AI
+├── integrations.js        # Optional Firebase auth & read-only Firestore scaffold
 ├── firebase-config.js     # Optional Firebase configuration template
 ├── CampusAI-Preview.png   # Current dashboard screenshot preview
 └── README.md              # Project documentation

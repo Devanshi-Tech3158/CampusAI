@@ -1,0 +1,13 @@
+{
+  "name": "campusai-gemini-proxy",
+  "version": "1.0.0",
+  "description": "Optional backend proxy for CampusAI to keep GEMINI_API_KEY strictly on the server.",
+  "main": "server.js",
+  "type": "module",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
